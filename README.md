@@ -38,12 +38,14 @@ python3 "$H/scripts/history.py" season "$S"
 python3 "$H/scripts/history.py" episode "$P" --season "$S"
 ```
 
+单集可用 `--manuscript 通读稿.md --report 分镜史料.md` 同时交付两份文件。可选 `--han-per-minute 200` 用同栏目实测节奏估算中文稿量。详见[口播与改稿](skills/history-series-director/references/narration.md)。
+
 在命令末尾加 `--report 审阅稿.md` 可新建可读稿。检查涵盖时间范围、视角预算、证据引用和示意标识。史实与素材权限仍要逐项核实。
 
 Skill 自带的[十集初排](skills/history-series-director/references/example/season.json)和[北魏归葬段落](skills/history-series-director/references/example/episode.md)用于演示数据格式。《与谁共天下》后续采用[三线叙事](workflows/three-threads.md)，编写新集时以本季约定为准。
 
 ## 从口播稿接到成片
 
-制作环节使用独立维护的 [science-video-director](https://github.com/SaraiNoQ/science-video-director/tree/acd73252d348da6033bf5abc4f85131aedb48d74)。单集的 `plan.json`、`style.json` 和 `lexicon.json` 是双方交接文件。先阅读[工程格式与制作衔接](skills/history-series-director/references/production.md)，再按[样片说明](workflows/pilot/README.md)操作。
+制作环节使用独立维护的 [science-video-director](https://github.com/SaraiNoQ/science-video-director)。单集的 `plan.json`、`style.json` 和 `lexicon.json` 是双方交接文件。先阅读[工程格式与制作衔接](skills/history-series-director/references/production.md)，再按[样片说明](workflows/pilot/README.md)操作。
 
 仓库只发布技能、示例和制作代码。整集原稿、插画、配音、配乐、视频、密钥与本机环境均保留在本地。
