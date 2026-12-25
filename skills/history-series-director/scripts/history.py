@@ -192,7 +192,12 @@ def episode(plan, series, warnings):
         body.extend([f"## {cid}　{c['question']}", ""])
         shots = keyed(c['shots'], 'line object before action after cue cut asset focus mode',
                       cid+'.shots', seen)
-        for sid, s in shots.items():
+        if "title" in c:
+            fields(c, "title", cid)
+        for index, (sid, s) in enumerate(shots.items()):
+            join = s.get("join_previous", False)
+            check(type(join) is bool and not (join and index == 0),
+                  f"{sid} join_previous 须为布尔值，且章首不能接续上一章")
             count += 1
             ids = links(s['claim'], refs, sid+'.claim')
             direct.update(ids)
@@ -257,6 +262,35 @@ def episode(plan, series, warnings):
     return lines
 
 
+def manuscript(plan):
+    """Only display copy, in authorial paragraphs. Call after episode validation."""
+    lines = ["# " + plan["topic"], ""]
+    for chapter in plan["chapters"]:
+        if chapter.get("title"):
+            lines.extend(["## " + chapter["title"], ""])
+        paragraphs = []
+        for shot in chapter["shots"]:
+            if shot.get("join_previous"):
+                paragraphs[-1] += shot["line"]
+            else:
+                paragraphs.append(shot["line"])
+        for paragraph in paragraphs:
+            lines.extend([paragraph, ""])
+    return lines
+
+
+def pace(plan, rate):
+    count = sum(len(re.findall(r"[\u3400-\u9fff]", s["line"]))
+                for c in plan["chapters"] for s in c["shots"])
+    note = f"正文 {count} 个汉字（不含章题、数字、外文和标点）"
+    if rate is not None:
+        number(rate, "--han-per-minute")
+        seconds = round(60 * count / rate)
+        gap = seconds - plan["history"]["seconds"]
+        note += f" · 按同栏目每分钟 {rate:g} 字粗估 {duration(seconds)}，距目标 {gap:+g} 秒。非实测。"
+    return note
+
+
 def main():
     parser = argparse.ArgumentParser(description="历史系列编导 · 本地检查与审阅稿")
     sub = parser.add_subparsers(dest="mode", required=True)
@@ -266,6 +300,8 @@ def main():
         p.add_argument("--report", type=Path, help="新建 Markdown，不覆盖已有文件")
         if name == "episode":
             p.add_argument("--season", type=Path)
+            p.add_argument("--manuscript", type=Path, help="另存只含标题和正文的 Markdown")
+            p.add_argument("--han-per-minute", type=float, help="前集正文汉字数除以成片分钟数")
     a = parser.parse_args()
     warnings = []
     data = read(a.input)
@@ -273,6 +309,15 @@ def main():
         lines = season(data, warnings)
     else:
         lines = episode(data, read(a.season) if a.season else None, warnings)
+        note = pace(data, a.han_per_minute)
+        print(note)
+        lines.insert(3, "\n" + note)
+        if a.manuscript:
+            check(not a.report or a.report.resolve() != a.manuscript.resolve(),
+                  "正文和分镜须使用不同的输出路径")
+            check(not a.report or not a.report.exists(), "分镜输出已存在")
+            with a.manuscript.open("x", encoding="utf-8") as out:
+                out.write("\n".join(manuscript(data)).rstrip() + "\n")
     if warnings:
         lines += ["", "## 待复核", "", *("- " + x for x in warnings)]
     if a.report:

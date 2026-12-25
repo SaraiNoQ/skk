@@ -32,7 +32,7 @@ python3 demo.py
 
 ### 1. 从原单集抽取引子
 
-把 `D` 设为 [science-video-director](https://github.com/SaraiNoQ/science-video-director/tree/acd73252d348da6033bf5abc4f85131aedb48d74) 的 `scripts/director.py` 绝对路径，`E01` 指向本机原单集目录，内有 `plan.json` 和 `style.json`。
+把 `D` 设为 [science-video-director](https://github.com/SaraiNoQ/science-video-director/tree/master) 的 `scripts/director.py` 绝对路径，`E01` 指向本机原单集目录，内有 `plan.json` 和 `style.json`。
 
 ```bash
 E="$PWD/channel/episodes/pilot"
@@ -43,7 +43,7 @@ python3 prepare.py "$E01" "$D"
 
 ### 2. 配音、字幕和混音
 
-复用已有录音，或在获得云端配音授权后按[原导演声音说明](https://github.com/SaraiNoQ/science-video-director/blob/acd73252d348da6033bf5abc4f85131aedb48d74/references/speech.md)使用 MiMo 茉莉试读。私有配置使用 `MIMO_API_KEY` 环境变量或本机隐藏输入，不把值放进脚本、命令或提交。原样片分组为 S001–002、S003–004、S005、S006–007、S008–009、S010、S011。
+复用已有录音，或在获得云端配音授权后按[原导演声音说明](https://github.com/SaraiNoQ/science-video-director/blob/master/references/speech.md)使用 MiMo 茉莉。已定音色仅补录并抽听疑点和接缝。私有配置使用 `MIMO_TTS_API_KEY` 或兼容的 `MIMO_API_KEY` 环境变量或本机隐藏输入，不把值放进脚本、命令或提交。原样片分组为 S001–002、S003–004、S005、S006–007、S008–009、S010、S011。
 
 - 优先交第一版时先听易错词、句子接缝与片尾，确认有无漏句、错读和截断。没有实音就先看画面，保留待配音标记。
 - [offsets.json](offsets.json) 只对应原版七段干声。每行是镜号数字、段内起秒、止秒、该句占用的字幕字符数（含标点），最后可附动作触发秒。文字从本地 `build/captions.json` 顺序取出。更换录音需按新音轨重新定位，字数只能切分字幕，不能用来推断发音时间。
