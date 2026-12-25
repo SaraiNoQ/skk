@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Offline editorial checks and Markdown exports. Never contacts a provider."""
+import argparse
+import json
+import math
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+
+def check(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+
+def nonempty(x):
+    return isinstance(x, str) and bool(x.strip())
+
+
+def fields(obj, names, where):
+    check(isinstance(obj, dict), f"{where} 需要对象")
+    for k in names.split():
+        check(nonempty(obj.get(k)), f"{where}.{k} 需要非空文本")
+
+
+def many(rows, where):
+    check(isinstance(rows, list) and rows, f"{where} 需要非空列表")
+    return rows
+
+
+def number(n, where):
+    check(type(n) in (int, float) and math.isfinite(n) and n > 0, f"{where} 需要正数")
+    return n
+
+
+def keyed(rows, names, where, seen):
+    result = {}
+    for i, row in enumerate(many(rows, where), 1):
+        fields(row, 'id ' + names, f"{where}[{i}]")
+        key = row['id']
+        check(re.fullmatch(r'[\w.-]+', key) and key not in seen, f"ID 重复或非法 {key}")
+        seen.add(key)
+        result[key] = row
+    return result
+
+
+def links(keys, records, where):
+    if isinstance(keys, str):
+        keys = [keys]
+    for k in many(keys, where):
+        check(nonempty(k) and k in records, f"{where} 无效引用 {k}")
+    return keys
+
+
+def no_duplicates(pairs):
+    data = {}
+    for k, v in pairs:
+        check(k not in data, f"JSON 键重复 {k}")
+        data[k] = v
+    return data
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=no_duplicates)
+
+
+def year(y):
+    check(type(y) is int and y != 0, f"年份必须为非零整数，收到 {y!r}")
+    return str(y) if y > 0 else "前" + str(-y)
+
+
+def span(ep):
+    a, b = year(ep['start']), year(ep['end'])
+    return (a if a == b else a + '–' + b) + ' 年'
+
+
+def duration(seconds):
+    if seconds < 120:
+        return f"{seconds:g} 秒"
+    minutes, rest = divmod(seconds, 60)
+    return f"{minutes:g} 分 {rest:g} 秒" if rest else f"{minutes:g} 分钟"
+
+
+def source_text(s):
+    name, _, url = s.rpartition(" ")
+    if url.startswith(("https://", "http://")) and name.strip():
+        return f"[{name.strip()}](<{url}>)"
+    return s
+
+
+def mix(budget, total):
+    return "　·　".join(f"{actor} {duration(sec)}（{sec/total:.1%}）"
+                     for actor, sec in budget.items())
+
+
+def season(data, warnings):
+    fields(data, "title audience question motif editorial", "season")
+    ideas = many(data['hypotheses'], 'hypotheses')
+    check(all(nonempty(t) for t in ideas), "hypotheses 需要文本")
+    if len({t.strip() for t in ideas}) < 2:
+        warnings.append("目前只有一种解释，检查能否提出有依据的替代解释或反例")
+    seen = set()
+    refs = keyed(data['sources'], 'title locator url', 'sources', seen)
+    eps = keyed(data['episodes'], 'title question turn visual probe', 'episodes', seen)
+    minutes = 0
+    last = None
+    body = []
+    for i, (key, ep) in enumerate(eps.items(), 1):
+        dates = span(ep)
+        check(ep['start'] <= ep['end'], f"{key} 起止倒置")
+        if last:
+            check(ep['start'] >= last['start'], f"{key} 开始时间逆序")
+            following = 1 if last['end'] == -1 else last['end'] + 1
+            if ep['start'] != following and not nonempty(ep.get('transition')):
+                warnings.append(f"{last['id']} 与 {key} 有空档或重叠，请在 transition 解释")
+        if i < len(eps):
+            fields(ep, 'bridge', key)
+        last = ep
+        total = number(ep['seconds'], key + ".seconds")
+        minutes += total/60
+        budget = ep['budget']
+        check(isinstance(budget, dict) and budget and all(nonempty(k) for k in budget),
+              f"{key} 需要视角与秒数")
+        actual = sum(number(v, key + '.' + who) for who, v in budget.items())
+        check(math.isclose(actual, total, abs_tol=0.01),
+              f"{key} 预算共 {actual:g} 秒，目标 {total:g} 秒")
+        source_ids = links(ep['refs'], refs, key + '.refs')
+        body.extend([f"## {key}　{ep['title']}　｜　{dates}", "",
+                     f"**{ep['question']}**", "", ep['turn'], "",
+                     f"- **关键画面**　{ep['visual']}",
+                     f"- **待查**　{ep['probe']}",
+                     f"- **编年依据**　{'、'.join(source_ids)}",
+                     f"- **视角分配（{duration(total)}）**　{mix(budget, total)}"])
+        for name, label in [('transition', '时间处理'), ('bridge', '交接' if i < len(eps) else '回扣')]:
+            if ep.get(name):
+                body.append(f"- **{label}**　{ep[name]}")
+        body.append("")
+    return [f"# {data['title']}", "", f"{len(eps)} 集试排　·　共约 {minutes:g} 分钟　·　{data['audience']}",
+            "", f"**{data['question']}**", "", data['motif'], "", data['editorial'], "",
+            "## 待检验的解释", "", *("- " + v for v in ideas), "", *body,
+            "## 编年参考与查阅位置", "",
+            *(f"- {k}　[{r['title']}](<{r['url']}>)　{r['locator']}" for k, r in refs.items())]
+
+
+def episode(plan, series, warnings):
+    fields(plan, "topic audience question answer payoff", "plan")
+    meta = plan["history"]
+    fields(meta, 'episode scope placement', 'history')
+    slug, scope = meta['episode'], meta['scope']
+    check(scope in ('excerpt', 'full'), "scope 只能用 excerpt 或 full")
+    target = number(meta["seconds"], 'history.seconds')
+    parent = None
+    if series is not None:
+        season(series, warnings)
+        parent = next((e for e in series["episodes"] if e["id"] == slug), None)
+        check(parent, f"季纲中没有 {slug}")
+        if scope == 'full' and target != parent['seconds']:
+            warnings.append(f"本集目标时长与季纲 {parent['seconds']} 秒不同")
+        if scope == 'excerpt':
+            check(target <= parent['seconds'], "节选超过全长预算")
+    seen = set()
+    refs = keyed(plan['evidence'], 'type claim source locator status limit', 'evidence', seen)
+    kinds = {'source':'材料', 'calculation':'计算', 'example':'示例', 'interpretation':'解释'}
+    states = {'checked':'已查阅', 'qualified':'有限定', 'pending':'待查'}
+    for k, e in refs.items():
+        check(e['type'] in kinds and e['status'] in states, f"{k} 类型或状态无效")
+        if 'basis' in e or e['type'] in ('interpretation', 'calculation'):
+            links(e.get('basis'), refs, k+'.basis')
+
+    def trace(k, visiting, result):
+        check(k not in visiting, f"证据循环依赖 {k}")
+        if k in result:
+            return
+        result.add(k)
+        if 'basis' in refs[k]:
+            for dep in links(refs[k]['basis'], refs, k):
+                trace(dep, visiting | {k}, result)
+
+    expanded = {}
+    for k in refs:
+        expanded[k] = set()
+        trace(k, set(), expanded[k])
+    chapters = keyed(plan['chapters'], 'question result', 'chapters', seen)
+    used = defaultdict(list)
+    direct = set()
+    actual = defaultdict(float)
+    count, body = 0, []
+    for i, (cid, c) in enumerate(chapters.items(), 1):
+        if i < len(chapters):
+            fields(c, 'bridge', cid)
+        body.extend([f"## {cid}　{c['question']}", ""])
+        shots = keyed(c['shots'], 'line object before action after cue cut asset focus mode',
+                      cid+'.shots', seen)
+        for sid, s in shots.items():
+            count += 1
+            ids = links(s['claim'], refs, sid+'.claim')
+            direct.update(ids)
+            linked = set().union(*(expanded[k] for k in ids))
+            for k in sorted(linked):
+                check(refs[k]['status'] != 'pending', f"{sid} 依赖待查材料 {k}")
+                used[k].append(sid)
+            check(s['mode'] in ['实物','文献','示意','复原','推测','实拍'], f"{sid} mode 无效")
+            if s['mode'] in ('示意','复原','推测') or any(refs[k]['type']=='example' for k in linked):
+                fields(s, 'label', sid)
+            for opt in ('caption','say','label','direction'):
+                if opt in s:
+                    fields(s, opt, sid)
+            if s['cue'] not in s.get('say', s['line']):
+                warnings.append(f"{sid} 在实际朗读稿中找不到触发词，请核对替读")
+            sec = number(s['seconds_est'], sid+'.seconds_est')
+            actual[s['focus']] += sec
+            body.extend([f"### {sid}　{s['object']}　·　约 {duration(sec)}　·　{s['focus']}",
+                         "", s['line'], "",
+                         f"- **动作**　{s['before']} → {s['action']} → {s['after']}",
+                         f"- **触发与转场**　“{s['cue']}”　{s['cut']}",
+                         f"- **画面**　{s['mode']}　{s.get('label','')}　{'、'.join(ids)}",
+                         f"- **素材**　{s['asset']}"])
+            for opt, desc in [('direction','读法'), ('say','朗读'), ('caption','字幕')]:
+                if s.get(opt):
+                    body.append(f"- **{desc}**　{s[opt]}")
+            body.append("")
+        body.extend(["**这一段的答案**　" + c['result'], ""])
+        if c.get('bridge'):
+            body.extend(["**承接**　" + c['bridge'], ""])
+    total = sum(actual.values())
+    if not math.isclose(total, target, abs_tol=0.01):
+        warnings.append(f"分镜估时 {total:g} 秒，距目标 {target:g} 秒相差 {total-target:+g} 秒")
+    if parent:
+        for who, sec in actual.items():
+            if who not in parent['budget']:
+                warnings.append(f"视角“{who}”未列入季纲预算")
+            elif scope == 'excerpt' and sec > parent['budget'][who]:
+                warnings.append(f"{who} 仅节选已超过季纲预算")
+        if scope == 'full':
+            for who, sec in parent['budget'].items():
+                diff = actual.get(who, 0) - sec
+                if abs(diff) > 0.01:
+                    warnings.append(f"{who} 与季纲分配相差 {diff:+g} 秒")
+    title = "节选" if scope == 'excerpt' else "整集"
+    lines = [f"# {slug}　{plan['topic']}（{title}）", "",
+             f"{count} 镜　·　估时 {duration(total)}　·　非实测音轨", "",
+             meta['placement'], "", "**问题**　" + plan['question'], "",
+             "**答案**　" + plan['answer'], "", mix(actual,total), "", *body,
+             "## 结尾画面", "", plan['payoff'], "", "## 依据与镜头索引", ""]
+    for k, e in refs.items():
+        if not used[k]:
+            warnings.append(f"{k} 未落到镜头")
+        elif k not in direct:
+            warnings.append(f"{k} 只被间接引用。原导演只读 claim，请复核 {'、'.join(used[k])} 的直接依据")
+        lines.extend([f"### {k}　{kinds[e['type']]} · {states[e['status']]}　{'、'.join(used[k])}",
+                      "", e['claim'], "", f"- **出处**　{source_text(e['source'])}",
+                      f"- **定位**　{e['locator']}", f"- **限度**　{e['limit']}"])
+        if e.get('basis'):
+            lines.append("- **据**　" + "、".join(links(e['basis'], refs, k)))
+        lines.append("")
+    return lines
+
+
+def main():
+    parser = argparse.ArgumentParser(description="历史系列编导 · 本地检查与审阅稿")
+    sub = parser.add_subparsers(dest="mode", required=True)
+    for name in ("season","episode"):
+        p = sub.add_parser(name)
+        p.add_argument("input", type=Path)
+        p.add_argument("--report", type=Path, help="新建 Markdown，不覆盖已有文件")
+        if name == "episode":
+            p.add_argument("--season", type=Path)
+    a = parser.parse_args()
+    warnings = []
+    data = read(a.input)
+    if a.mode == "season":
+        lines = season(data, warnings)
+    else:
+        lines = episode(data, read(a.season) if a.season else None, warnings)
+    if warnings:
+        lines += ["", "## 待复核", "", *("- " + x for x in warnings)]
+    if a.report:
+        with a.report.open('x', encoding='utf-8') as out:
+            out.write("\n".join(lines).rstrip() + "\n")
+    print(lines[0], "\n" + lines[2])
+    print(f"结构检查通过，提示 {len(warnings)} 项。史实、权属和视听另核。")
+    for w in warnings:
+        print("·", w)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, KeyError, TypeError, ValueError, OverflowError, RecursionError) as exc:
+        sys.exit(f"检查失败 · {exc}")
