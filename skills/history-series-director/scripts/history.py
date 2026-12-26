@@ -129,6 +129,31 @@ def thread_index(threads, coverage, warnings):
     return lines
 
 
+PHILOSOPHY = {
+    'action': '行动与后果', 'reading': '编导解读',
+    'counterexample': '反例或异读', 'payoff': '回看开场',
+}
+
+
+def review_generalizations(where, text, warnings):
+    """Flag risky wording for a human editor, including quotations to be rebutted."""
+    text = re.sub(r'\s+', '', text)
+    if re.search(r'(?:每一?代|代代|所有儿子)[^。！？]{0,12}(?:弑父|杀死父亲)', text):
+        warnings.append(f"{where} 复核代际报复的说法，分清伤害、夺权与杀父，核对反例是否说出口")
+    if re.search(r'(?:古)?希腊人[^。！？]{0,6}(?:都|全|普遍|一律)[^。！？]{0,8}(?:轮回|转世)', text):
+        warnings.append(f"{where} 复核轮回的说法，分清情节重演和灵魂转生，限定文本、时期与群体")
+
+
+def philosophy_notes(ep, warnings):
+    if 'philosophy' not in ep:
+        return []
+    p = ep['philosophy']
+    fields(p, 'question ' + ' '.join(PHILOSOPHY), ep['id'] + '.philosophy')
+    review_generalizations(ep['id'], p['reading'], warnings)
+    return [f"- **哲学追问**　{p['question']}"] + [
+        f"- **{label}**　{p[name]}" for name, label in PHILOSOPHY.items()]
+
+
 def season(data, warnings):
     fields(data, "title audience question motif editorial", "season")
     ideas = many(data['hypotheses'], 'hypotheses')
@@ -193,6 +218,7 @@ def season(data, warnings):
         if myth:
             body.extend([f"- **主讲材料**　{ep['lead']}　{refs[ep['lead']]['title']}",
                          f"- **叙述边界**　{ep['boundary']}"])
+            body.extend(philosophy_notes(ep, warnings))
         for name, label in [('transition', '时间处理'), ('bridge', '交接' if i < len(eps) else '回扣')]:
             if ep.get(name):
                 body.append(f"- **{label}**　{ep[name]}")
@@ -202,6 +228,12 @@ def season(data, warnings):
     if myth:
         config = data['mythology']
         intro = [f"**{config['tradition']}**　{config['arc']}", ""]
+        if 'philosophy' in config:
+            p = config['philosophy']
+            fields(p, 'question tension return', 'mythology.philosophy')
+            intro.extend([f"**全篇追问**　{p['question']}", "",
+                          f"**两种解释的分歧**　{p['tension']}", "",
+                          f"**收束动作**　{p['return']}", ""])
     for k, r in refs.items():
         detail = f"　{r['kind']} · {r['region']} · {r['period']}" if myth else ""
         sources.append(f"- {k}　[{r['title']}](<{r['url']}>)　{r['locator']}{detail}")
@@ -220,7 +252,8 @@ def check_reading(shot, linked, refs, lead=None):
     """Check the declared use of sources, including indirect dependencies."""
     sid = shot['id']
     reading = shot.get('reading')
-    check(reading in READINGS or (lead and reading == '异文对读'), f"{sid} 需要有效的 reading")
+    check(reading in READINGS or (lead and reading in ('异文对读', '编导解读')),
+          f"{sid} 需要有效的 reading")
     sources = [refs[k]['context']['kind'] for k in linked if refs[k]['type'] == 'source']
     check(sources, f"{sid} 缺少可追溯的来源")
     if reading == '传统叙事':
@@ -246,6 +279,38 @@ def check_reading(shot, linked, refs, lead=None):
         fields(shot, 'label', sid)
 
 
+def philosophy_report(meta, shots, refs, expanded, warnings):
+    """Tie an editorial interpretation to a filmed action and a distinct challenge."""
+    p = meta['philosophy']
+    fields(p, 'question ' + ' '.join(PHILOSOPHY), 'history.philosophy')
+    ids = links([p[k] for k in PHILOSOPHY], shots, 'history.philosophy')
+    check(len(set(ids)) == len(ids), "行动、解读、反例与回扣要指向不同镜头")
+    action, reading, counter, payoff = ids
+    order = {k: i for i, k in enumerate(shots)}
+    check(order[action] < order[reading] < order[payoff] and order[counter] < order[payoff],
+          "先呈现行动再解读，反例与解读都要在回扣之前")
+    check(shots[action]['reading'] in ('传统叙事', '材料观察'), f"{action} 行动需要传统叙事或材料观察")
+    check(shots[reading]['reading'] == '编导解读', f"{reading} 需要标注编导解读")
+
+    def sources(keys):
+        return {k for key in keys for k in expanded[key] if refs[k]['type'] == 'source'}
+
+    action_sources = sources(links(shots[action]['claim'], refs, action))
+    interpretations = [k for k in links(shots[reading]['claim'], refs, reading)
+                       if refs[k]['type'] == 'interpretation']
+    check(action_sources & sources(interpretations), f"{reading} 解读的 basis 没有追到 {action} 行动依据")
+    check(sources(links(shots[counter]['claim'], refs, counter)) - action_sources,
+          f"{counter} 反例需补充另一条材料，可来自同一作品的不同段落")
+    lines = ["## 哲学追问与口播落点", "", p['question'], ""]
+    for name, label in PHILOSOPHY.items():
+        sid = p[name]
+        lines.append(f"- **{label} · {sid}**　{shots[sid]['line']}")
+    for sid, s in shots.items():
+        review_generalizations(sid, '。'.join(dict.fromkeys(
+            s[k] for k in ('line', 'say', 'caption') if k in s)), warnings)
+    return lines + [""]
+
+
 def episode(plan, series, warnings):
     fields(plan, "topic audience question answer payoff", "plan")
     meta = plan["history"]
@@ -257,6 +322,7 @@ def episode(plan, series, warnings):
             (series is not None and 'mythology' in series))
     contextual = myth or meta.get('mode') == 'civilization' or (
         series is not None and 'civilization' in series)
+    check('philosophy' not in meta or myth, "history.philosophy 需要神话模式")
     if myth:
         fields(meta, 'lead', 'history')
         check(meta.get('mode', 'mythology') == 'mythology' and
@@ -305,6 +371,7 @@ def episode(plan, series, warnings):
         expanded[k] = set()
         trace(k, set(), expanded[k])
     chapters = keyed(plan['chapters'], 'question result', 'chapters', seen)
+    shot_index = {}
     used = defaultdict(list)
     direct = set()
     actual = defaultdict(float)
@@ -315,6 +382,7 @@ def episode(plan, series, warnings):
         body.extend([f"## {cid}　{c['question']}", ""])
         shots = keyed(c['shots'], 'line object before action after cue cut asset focus mode',
                       cid+'.shots', seen)
+        shot_index.update(shots)
         if "title" in c:
             fields(c, "title", cid)
         for index, (sid, s) in enumerate(shots.items()):
@@ -330,6 +398,13 @@ def episode(plan, series, warnings):
                 used[k].append(sid)
             if contextual:
                 check_reading(s, linked, refs, meta['lead'] if myth else None)
+            if myth and s['reading'] == '编导解读':
+                check(any(refs[k]['type'] == 'interpretation' and
+                          any(refs[b]['type'] == 'source' for b in expanded[k]) for k in ids),
+                      f"{sid} 编导解读须直接引用有来源依据的 interpretation")
+            if 'philosophy' in meta and s['reading'] in ('传统叙事', '材料观察'):
+                check(not any(refs[k]['type'] == 'interpretation' for k in linked),
+                      f"{sid} 请把编导解读和{s['reading']}分镜")
             check(s['mode'] in ['实物','文献','示意','复原','推测','实拍'], f"{sid} mode 无效")
             if s['mode'] in ('示意','复原','推测') or any(refs[k]['type']=='example' for k in linked):
                 fields(s, 'label', sid)
@@ -363,6 +438,11 @@ def episode(plan, series, warnings):
     if myth and scope == 'full':
         check(any(refs[k]['type'] == 'source' and refs[k]['context']['witness'] == meta['lead']
                   for k in used), "整集没有用到主讲材料")
+    philosophy = []
+    if 'philosophy' in meta:
+        philosophy = philosophy_report(meta, shot_index, refs, expanded, warnings)
+    elif myth and parent and 'philosophy' in parent and scope == 'full':
+        warnings.append(f"{slug} 季纲已有哲学追问，整集尚未标明行动、解读、反例和回扣的镜号")
     total = sum(actual.values())
     if not math.isclose(total, target, abs_tol=0.01):
         warnings.append(f"分镜估时 {total:g} 秒，距目标 {target:g} 秒相差 {total-target:+g} 秒")
@@ -381,7 +461,7 @@ def episode(plan, series, warnings):
     lines = [f"# {slug}　{plan['topic']}（{title}）", "",
              f"{count} 镜　·　估时 {duration(total)}　·　非实测音轨", "",
              meta['placement'], "", "**问题**　" + plan['question'], "",
-             "**答案**　" + plan['answer'], "", mix(actual,total), "", *body,
+             "**答案**　" + plan['answer'], "", mix(actual,total), "", *philosophy, *body,
              "## 结尾画面", "", plan['payoff'], "", "## 依据与镜头索引", ""]
     for k, e in refs.items():
         if not used[k]:

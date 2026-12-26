@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 策划一季、检索史料、写稿和编排分镜 | [history-series-director](skills/history-series-director/SKILL.md) | Codex。离线检查用 Python 3.9+ 标准库 |
 | 把神谱、英雄史诗、地方传说拍成独立系列 | [神话系列编导](skills/history-series-director/references/mythology.md) | 故事顺序、版本分歧、采录地域、石榴籽五镜示例 |
+| 用神话追问命运、报复与人的选择 | [从行动写出哲学追问](skills/history-series-director/references/philosophy.md) | 15 分钟试排、《神谱》七镜节选、反例与回扣检查 |
 | 策划文明史、比较神话与考古、复演古代技术 | [文明史编导](skills/history-series-director/references/civilization.md) | 跨集线索、证据年代、40 分钟试排和爱琴海示例 |
 | 把政治、族群、南北格局写进同一条时间线 | [本季三线编导约定](workflows/three-threads.md) | 每集的主角、引子、普通人的选择与跨集呼应 |
 | 做地图、动态沙盘，接入旁白、混音和成片 | [《天子拔剑》样片工作流](workflows/pilot/README.md) | 本地 Python、FFmpeg。演示模式不需要密钥与私有素材 |
@@ -34,6 +35,8 @@ fi
 
 > 用 $history-series-director 给一套独立的神话系列分部。每部有自己的结局，先选主讲文本，再找一处改变人物选择的异文。试写冥后离开地下的一段，分别交口播和带出处的分镜。
 
+> 用 $history-series-director 把一个神话故事试排成 15 分钟。让人物先做决定，追问谁为这个决定付出了代价。用一个会让观众改判的反例收窄结论，再回到开场的物件。把原典、编导解读和可核查的历史判断分开。
+
 ## 用已有示例检查安装
 
 ```bash
@@ -50,6 +53,10 @@ python3 "$H/scripts/history.py" episode "$A/plan.json" --season "$A/season.json"
 M="$H/references/myth"
 python3 "$H/scripts/history.py" season "$M/season.json"
 python3 "$H/scripts/history.py" episode "$M/plan.json" --season "$M/season.json"
+# 十五分钟季纲与七镜节选，检查行动、解读、反例和回扣
+F="$H/references/philosophy"
+python3 "$H/scripts/history.py" season "$F/season.json"
+python3 "$H/scripts/history.py" episode "$F/plan.json" --season "$F/season.json"
 ```
 
 单集可用 `--manuscript 通读稿.md --report 分镜史料.md` 同时交付两份文件。可选 `--han-per-minute 200` 用同栏目实测节奏估算中文稿量。详见[口播与改稿](skills/history-series-director/references/narration.md)。

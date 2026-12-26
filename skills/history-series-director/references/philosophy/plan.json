@@ -1,0 +1,106 @@
+{
+  "topic": "谁把石头包进襁褓？",
+  "audience": "第一次听《神谱》的中文观众",
+  "question": "克洛诺斯知道预言，为什么还是没能拦住自己的孩子？",
+  "answer": "他吞下孩子，瑞亚便向父母求援，藏起宙斯。父亲防备着孩子，却接过了母亲递来的石头。",
+  "payoff": "石头留下，紧裹的布条在画面中重新展开，露出瑞亚的手。",
+  "history": {
+    "mode": "mythology", "lead": "TH", "episode": "M01", "scope": "excerpt", "seconds": 105,
+    "placement": "十五分钟试排中的七镜节选。用一块石头试读一轮追问，未展开神战。",
+    "philosophy": {
+      "question": "害怕失去王位的人，究竟把谁推到了自己的对面？",
+      "action": "S3", "reading": "S5", "counterexample": "S6", "payoff": "S7"
+    }
+  },
+  "evidence": [
+    {
+      "id": "E1", "type": "source", "status": "checked",
+      "claim": "盖亚要求孩子报复父亲，克洛诺斯接下镰刀，阉割了乌拉诺斯。",
+      "source": "《神谱》 https://chs.harvard.edu/primary-source/hesiod-theogony-sb/",
+      "locator": "154–182 行", "limit": "诗写阉割，不扩写为杀死父亲。",
+      "context": {"kind": "神话史诗", "made": "约公元前 700 年", "about": "盖亚的要求与父子冲突", "region": "希腊语传统", "witness": "TH"}
+    },
+    {
+      "id": "E2", "type": "source", "status": "checked",
+      "claim": "克洛诺斯得知自己将被孩子击败，接连吞下孩子。瑞亚悲痛，向父母求援。",
+      "source": "《神谱》 https://chs.harvard.edu/primary-source/hesiod-theogony-sb/",
+      "locator": "453–476 行", "limit": "按诗中行动先后转述，不代写瑞亚的独白。",
+      "context": {"kind": "神话史诗", "made": "约公元前 700 年", "about": "预言、吞子与求助", "region": "希腊语传统", "witness": "TH"}
+    },
+    {
+      "id": "E3", "type": "source", "status": "checked",
+      "claim": "宙斯藏在克里特，瑞亚递出裹好的石头。克洛诺斯后来先吐出了石头，宙斯将它安放在皮托。",
+      "source": "《神谱》 https://chs.harvard.edu/primary-source/hesiod-theogony-sb/",
+      "locator": "477–500 行", "limit": "按诗歌描绘石头，不指认今天的某件出土实物。",
+      "context": {"kind": "神话史诗", "made": "约公元前 700 年", "about": "藏子与石头的去向", "region": "希腊语传统", "witness": "TH"}
+    },
+    {
+      "id": "E4", "type": "source", "status": "checked",
+      "claim": "诸神推举宙斯为王。宙斯听从大地和天空的建议，在雅典娜出生前吞下墨提斯，以免日后有儿子取代他。",
+      "source": "《神谱》 https://chs.harvard.edu/primary-source/hesiod-theogony-sb/",
+      "locator": "881–900 行", "limit": "有关儿子的预言是有条件的，不能让这个儿子出场。",
+      "context": {"kind": "神话史诗", "made": "约公元前 700 年", "about": "宙斯与墨提斯", "region": "希腊语传统", "witness": "TH"}
+    },
+    {
+      "id": "I1", "type": "interpretation", "status": "qualified", "basis": ["E2", "E3"],
+      "claim": "克洛诺斯的防备给了瑞亚反抗他的理由。拯救孩子的决定改变了王位继承的进程。",
+      "source": "编导对行动次序的解读", "locator": "对照吞子、求援和递出石头三处",
+      "limit": "这只能解释瑞亚为何行动。宙斯的例子限制了预言总会自我实现的说法。"
+    }
+  ],
+  "chapters": [{
+    "id": "C1", "title": "襁褓里的一角", "question": "父亲防备着谁？",
+    "result": "顺着石头倒推，能看到瑞亚改变了谁有机会长大。",
+    "shots": [
+      {
+        "id": "S1", "reading": "传统叙事", "claim": "E3",
+        "line": "襁褓递过来的时候，克洛诺斯接住了。他一口吞了下去。布里裹着的，是一块石头。",
+        "object": "襁褓", "before": "双手托着襁褓", "action": "接过时布角滑开", "after": "露出石面",
+        "cue": "石头", "cut": "由石头的棱线接到镰刀的锋刃", "asset": "原创手部剪影，布角为构图设计",
+        "focus": "故事", "mode": "示意", "label": "《神谱》 · 先看瑞亚的计策", "seconds_est": 10
+      },
+      {
+        "id": "S2", "reading": "材料观察", "claim": "E1",
+        "line": "他怎么会上这个当？先往前翻一翻。年轻时，克洛诺斯也从母亲手里接过一样东西。大地女神盖亚要孩子们替自己报仇，他就接过镰刀，阉割了父亲乌拉诺斯。",
+        "object": "盖亚的镰刀", "before": "手掌摊开", "action": "儿子接过刀柄", "after": "停在接刀的手",
+        "cue": "接过镰刀", "cut": "握紧的手叠化成父亲的手", "asset": "原创道具示意，伤害留在画外",
+        "focus": "原诗", "mode": "示意", "label": "《神谱》154–182 行 · 盖亚要求报复", "seconds_est": 19
+      },
+      {
+        "id": "S3", "reading": "传统叙事", "claim": "E2",
+        "line": "等到自己做了父亲，他听到一个预言，自己的孩子会打败他。于是瑞亚每生下一个，他就吞下一个。又要临产的时候，瑞亚去找了自己的父母。",
+        "object": "瑞亚伸出的手", "before": "瑞亚抱着孩子", "action": "一次次切回空下来的双手", "after": "她转身向父母求助",
+        "cue": "又要临产", "cut": "沿她伸手的方向切到克里特", "asset": "原创家谱局部与剪影",
+        "focus": "故事", "mode": "示意", "label": "《神谱》453–476 行 · 瑞亚求援", "seconds_est": 18
+      },
+      {
+        "id": "S4", "reading": "传统叙事", "claim": "E3", "join_previous": true,
+        "line": "这一次，儿子宙斯藏在了克里特岛。父亲等到的，才是开头那块石头。",
+        "object": "洞穴与襁褓", "before": "洞里是婴孩", "action": "另一边的布裹住石头", "after": "两边的去向分开",
+        "cue": "开头那块石头", "cut": "回看伸手的瑞亚", "asset": "原创分屏示意，不标洞穴坐标",
+        "focus": "故事", "mode": "示意", "label": "《神谱》477–491 行 · 藏起宙斯", "seconds_est": 10
+      },
+      {
+        "id": "S5", "reading": "编导解读", "claim": ["I1", "E2", "E3"],
+        "line": "再看瑞亚这双手。照我的读法，克洛诺斯一心提防那个还没出生的孩子，却亲手把孩子的母亲推到了自己对面。",
+        "object": "先空着又递出石头的手", "before": "两幅手部画面并列", "action": "依次照亮空手和递石", "after": "停在母亲这一侧",
+        "cue": "孩子的母亲", "cut": "让观众带着这个解释去看下一代", "asset": "回用 S3、S4 构图",
+        "focus": "追问", "mode": "示意", "label": "编导解读 · 防备改变了谁的选择", "seconds_est": 14
+      },
+      {
+        "id": "S6", "reading": "传统叙事", "claim": "E4",
+        "line": "可到了下一代，结果却变了。宙斯当了王，也听说妻子墨提斯将给他生下女儿雅典娜，再生下一个取代他的儿子。没等女儿出生，他就吞下了墨提斯。诗里，那个儿子没能出生。",
+        "object": "宙斯和墨提斯的名字", "before": "王位旁标出宙斯", "action": "墨提斯的名字隐入他的轮廓", "after": "家谱上不画出预言里的儿子",
+        "cue": "墨提斯", "cut": "回到上一代曾经吞下的石头", "asset": "原创家谱示意",
+        "focus": "原诗", "mode": "示意", "label": "《神谱》881–900 行 · 墨提斯的命运", "seconds_est": 20
+      },
+      {
+        "id": "S7", "reading": "编导解读", "claim": ["I1", "E2", "E3"],
+        "line": "再往前翻。宙斯打败父亲时，克洛诺斯最先吐出来的就是那块石头。宙斯把它立在山下。看着这块石头，你先想起谁？我想起的是当初把它包起来的瑞亚。",
+        "object": "山下的石头", "before": "帕尔纳索斯山下立着石头", "action": "布条轮廓覆上又展开", "after": "留下瑞亚的手",
+        "cue": "把它包起来", "cut": "留一拍结束", "asset": "原创示意，不替换为当代馆藏照片",
+        "focus": "追问", "mode": "示意", "label": "《神谱》493–500 行 · 回望瑞亚，编导解读", "seconds_est": 14
+      }
+    ]
+  }]
+}
