@@ -1,0 +1,53 @@
+{
+  "topic": "迷宫的墙是谁砌的？",
+  "audience": "初次接触爱琴海考古的中文观众",
+  "question": "瓶上的故事能替我们画出宫殿的平面图吗？",
+  "answer": "瓶画记录了一个时代的人怎样讲故事。宫殿的布局和后来补上的部分都要另外查。",
+  "payoff": "把线团留在故事一侧。庭院图上只留下资料能支持的轮廓。",
+  "history": {"episode":"A01","mode":"civilization","scope":"excerpt","seconds":72,"placement":"片头节选。进入下一段时再解释庭院和仓储。仅做文字交接。"},
+  "evidence": [
+    {
+      "id":"T1","type":"source","status":"qualified",
+      "claim":"馆方转述的传说中，忒修斯借阿里阿德涅给的线走出迷宫。",
+      "source":"大都会艺术博物馆，双耳瓶解说 https://www.metmuseum.org/art/collection/search/251112",
+      "locator":"21.88.92，According to myth 段","limit":"仅复述该版本。线团来自故事说明，不能当成器上可见图案。",
+      "context":{"kind":"神话史诗","made":"现代馆签所述版本，故事定型时间待查","about":"克里特迷宫传说，无可核的事件年"}
+    },
+    {
+      "id":"V1","type":"source","status":"checked",
+      "claim":"阿提卡陶瓶约作于公元前500年，正面有忒修斯与米诺陶洛斯，旁边女子的身份有疑问。",
+      "source":"大都会艺术博物馆，馆藏 21.88.92 https://www.metmuseum.org/art/collection/search/251112",
+      "locator":"Obverse、Date、Culture、Object Number","limit":"与 T1 同一条目。馆方对女子的题名带问号。",
+      "context":{"kind":"文学图像","made":"约前500年，阿提卡","about":"英雄搏斗的图像传统"}
+    },
+    {
+      "id":"P1","type":"source","status":"checked",
+      "claim":"约前1900年，克里特已出现包括克诺索斯在内的宫殿中心，铺砌的中央庭院是布局特征。",
+      "source":"大都会艺术博物馆，Minoan Crete https://www.metmuseum.org/essays/minoan-crete",
+      "locator":"Around 1900 B.C. 段及其后庭院描述","limit":"馆方综述，不能据此锁定每一段墙基的年代。",
+      "context":{"kind":"现代研究","made":"2002年馆方综述","about":"约前1900年的克里特宫殿中心及其建筑布局"}
+    },
+    {
+      "id":"R1","type":"source","status":"checked",
+      "claim":"20世纪的团队用钢筋混凝土重建部分建筑，壁画残片也经过补绘。",
+      "source":"阿什莫林博物馆，Rebuilding the Palace of Minos at Knossos https://ashmolean.org/article/rebuilding-the-palace-of-minos-at-knossos",
+      "locator":"Piet de Jong、reinforced concrete 和 restored frescoes 段","limit":"只就文中说明的部分讨论，完整遗址经历过多次改建。",
+      "context":{"kind":"现代研究","made":"当代博物馆的发掘史说明","about":"20世纪20年代起的部分重建及壁画修复"}
+    },
+    {
+      "id":"I1","type":"interpretation","status":"qualified","basis":["V1","P1","R1"],
+      "claim":"这件瓶画不足以确定早期宫殿的行走路线。",
+      "source":"编导对读","locator":"V1、P1、R1 的年代与研究对象","limit":"不推断神话最初形成的年代或成因。"
+    }
+  ],
+  "chapters": [{
+    "id":"C1","title":"一根线能带我们走多远","question":"这三件东西各有多老？","result":"先剥离英雄和现代修复，再问庭院如何使用。",
+    "shots":[
+      {"id":"S1","claim":"T1","reading":"传统叙事","line":"在克里特的传说里，忒修斯杀死了牛头怪，还得想办法活着走出去。阿里阿德涅给了他一根线。","object":"故事中的线团","before":"一端绕在线团上","action":"顺着旁白慢慢放线，画面不画遗址","after":"线伸出画框","cue":"一根线","cut":"接瓶腹弧线","focus":"讲故事的人","mode":"示意","label":"迷宫传说 · 情节示意","asset":"根据 T1 原创线图，与馆藏图分屏","seconds_est":13},
+      {"id":"S2","claim":"V1","reading":"材料观察","line":"这只陶瓶上，忒修斯正和牛头怪搏斗。站在一旁的女子是谁？博物馆在阿里阿德涅的名字后面，留了一个问号。","object":"陶瓶的正面题名","before":"显示瓶腹主题","action":"把馆方题名中保留的疑问放大","after":"保留问号和馆号","cue":"问号","cut":"从题名移到年代栏","focus":"讲故事的人","mode":"实物","asset":"拟用 The Met 21.88.92 的公版图，使用前核对具体图档和画面方向","seconds_est":15},
+      {"id":"S3","claim":["V1","P1"],"reading":"材料对读","line":"再看年代。这只瓶子大约做于公元前五百年。可早在公元前一千九百年左右，克里特岛上就已经有了宫殿。","object":"相隔千余年的两个标记","before":"只留陶瓶年代","action":"缩小时间尺，向左展开至宫殿中心","after":"两个标记同屏","cue":"早在","cut":"沿庭院形状转入修复层次图","focus":"宫殿使用者","mode":"示意","label":"器物制作年代与早期宫殿年代 · 约数","asset":"按 V1、P1 重绘年代尺，不标传说发生年","seconds_est":15},
+      {"id":"S4","claim":"R1","reading":"历史判断","line":"今天去看克诺索斯，年代还得再算一回。上世纪二十年代起，修复人员用上了钢筋混凝土。墙上的壁画也有画家照着残片补出来的部分。","object":"现代修复说明","before":"只标在场的遗存","action":"分栏加入混凝土和补绘两种工序","after":"修复层可单独关闭","cue":"钢筋混凝土","cut":"关掉补绘栏，保留问题","focus":"发掘与修复","mode":"示意","label":"现代修复工序示意 · 非遗址实测图","asset":"依据 R1 绘工序卡，暂不复原具体墙段","seconds_est":17},
+      {"id":"S5","claim":["I1","V1","P1","R1"],"reading":"材料对读","line":"跟着那根线，我们能讲完忒修斯的故事。可要知道一座宫殿里的人平常怎么走，得先去看他们脚下那座铺了石的院子。","object":"陶瓶与中央庭院","before":"线头在陶瓶一侧","action":"保留线头，庭院单独亮起","after":"不绘英雄路线","cue":"院子","cut":"下一段从院子向四周展开","focus":"宫殿使用者","mode":"示意","label":"中央庭院 · 布局示意","asset":"按 P1 制作拓扑示意，具体开口待查发掘图","seconds_est":12}
+    ]
+  }]
+}
