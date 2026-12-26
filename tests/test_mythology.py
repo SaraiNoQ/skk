@@ -49,6 +49,15 @@ class MythologyTests(unittest.TestCase):
         self.ep["lead"] = "TH"
         self.check_fails("主讲材料未列入")
 
+    def test_standalone_lead_does_not_silently_disable_checks(self):
+        self.plan["history"]["mode"] = "mythlogy"
+        with self.assertRaisesRegex(ValueError, "模式不一致"):
+            history.episode(self.plan, None, [])
+        del self.plan["history"]["mode"]
+        self.shots[0]["claim"] = ["D1", "O1"]
+        with self.assertRaisesRegex(ValueError, "拼成"):
+            history.episode(self.plan, None, [])
+
     def test_other_episode_source_rejected(self):
         self.plan["evidence"][0]["context"]["witness"] = "TH"
         self.check_fails("版本未列入")

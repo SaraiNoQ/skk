@@ -253,7 +253,8 @@ def episode(plan, series, warnings):
     slug, scope = meta['episode'], meta['scope']
     check(scope in ('excerpt', 'full'), "scope 只能用 excerpt 或 full")
     target = number(meta["seconds"], 'history.seconds')
-    myth = meta.get('mode') == 'mythology' or (series is not None and 'mythology' in series)
+    myth = ('lead' in meta or meta.get('mode') == 'mythology' or
+            (series is not None and 'mythology' in series))
     contextual = myth or meta.get('mode') == 'civilization' or (
         series is not None and 'civilization' in series)
     if myth:
