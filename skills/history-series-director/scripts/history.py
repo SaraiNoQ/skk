@@ -138,6 +138,12 @@ def season(data, warnings):
     seen = set()
     refs = keyed(data['sources'], 'title locator url', 'sources', seen)
     eps = keyed(data['episodes'], 'title question turn visual probe', 'episodes', seen)
+    myth = 'mythology' in data
+    if myth:
+        check('civilization' not in data, "同一部请选择神话故事顺序或文明史编年")
+        fields(data['mythology'], 'tradition arc', 'mythology')
+        for k, source in refs.items():
+            fields(source, 'region period kind', k)
     threads = {}
     coverage = defaultdict(dict)
     if 'civilization' in data:
@@ -148,16 +154,21 @@ def season(data, warnings):
     last = None
     body = []
     for i, (key, ep) in enumerate(eps.items(), 1):
-        dates = span(ep)
-        if 'period' in ep:
-            fields(ep, 'period', key)
-            dates = ep['period']
-        check(ep['start'] <= ep['end'], f"{key} 起止倒置")
-        if last:
-            check(ep['start'] >= last['start'], f"{key} 开始时间逆序")
-            following = 1 if last['end'] == -1 else last['end'] + 1
-            if ep['start'] != following and not nonempty(ep.get('transition')):
-                warnings.append(f"{last['id']} 与 {key} 有空档或重叠，请在 transition 解释")
+        if myth:
+            fields(ep, 'strand lead boundary', key)
+            check('start' not in ep and 'end' not in ep, f"{key} 神话按讲述顺序排列，材料年代写在来源中")
+            dates = ep['strand']
+        else:
+            dates = span(ep)
+            if 'period' in ep:
+                fields(ep, 'period', key)
+                dates = ep['period']
+            check(ep['start'] <= ep['end'], f"{key} 起止倒置")
+            if last:
+                check(ep['start'] >= last['start'], f"{key} 开始时间逆序")
+                following = 1 if last['end'] == -1 else last['end'] + 1
+                if ep['start'] != following and not nonempty(ep.get('transition')):
+                    warnings.append(f"{last['id']} 与 {key} 有空档或重叠，请在 transition 解释")
         if i < len(eps):
             fields(ep, 'bridge', key)
         last = ep
@@ -170,43 +181,68 @@ def season(data, warnings):
         check(math.isclose(actual, total, abs_tol=0.01),
               f"{key} 预算共 {actual:g} 秒，目标 {total:g} 秒")
         source_ids = links(ep['refs'], refs, key + '.refs')
+        if myth:
+            check(ep['lead'] in source_ids, f"{key} 主讲材料未列入 refs")
         body.extend([f"## {key}　{ep['title']}　｜　{dates}", "",
                      f"**{ep['question']}**", "", ep['turn'], "",
                      *(inquiry_lines(ep, threads, coverage, warnings) if threads else []),
                      f"- **关键画面**　{ep['visual']}",
                      f"- **待查**　{ep['probe']}",
-                     f"- **编年依据**　{'、'.join(source_ids)}",
+                     f"- **{'资料入口' if myth else '编年依据'}**　{'、'.join(source_ids)}",
                      f"- **视角分配（{duration(total)}）**　{mix(budget, total)}"])
+        if myth:
+            body.extend([f"- **主讲材料**　{ep['lead']}　{refs[ep['lead']]['title']}",
+                         f"- **叙述边界**　{ep['boundary']}"])
         for name, label in [('transition', '时间处理'), ('bridge', '交接' if i < len(eps) else '回扣')]:
             if ep.get(name):
                 body.append(f"- **{label}**　{ep[name]}")
         body.append("")
+    intro = []
+    sources = []
+    if myth:
+        config = data['mythology']
+        intro = [f"**{config['tradition']}**　{config['arc']}", ""]
+    for k, r in refs.items():
+        detail = f"　{r['kind']} · {r['region']} · {r['period']}" if myth else ""
+        sources.append(f"- {k}　[{r['title']}](<{r['url']}>)　{r['locator']}{detail}")
     return [f"# {data['title']}", "", f"{len(eps)} 集试排　·　共约 {minutes:g} 分钟　·　{data['audience']}",
             "", f"**{data['question']}**", "", data['motif'], "", data['editorial'], "",
-            "## 待检验的解释", "", *("- " + v for v in ideas), "", *body,
-            *thread_index(threads, coverage, warnings), "## 编年参考与查阅位置", "",
-            *(f"- {k}　[{r['title']}](<{r['url']}>)　{r['locator']}" for k, r in refs.items())]
+            *intro, "## 待检验的解释", "", *("- " + v for v in ideas), "", *body,
+            *thread_index(threads, coverage, warnings),
+            "## 材料、地域与版本年代" if myth else "## 编年参考与查阅位置", "", *sources]
 
 
 CONTEXTS = {'神话史诗', '文学图像', '遗址器物', '铭文档案', '历史文献', '现代研究'}
 READINGS = {'传统叙事', '材料观察', '材料对读', '历史判断', '原理演示'}
 
 
-def check_reading(shot, linked, refs):
+def check_reading(shot, linked, refs, lead=None):
     """Check the declared use of sources, including indirect dependencies."""
     sid = shot['id']
     reading = shot.get('reading')
-    check(reading in READINGS, f"{sid} 需要有效的 reading")
+    check(reading in READINGS or (lead and reading == '异文对读'), f"{sid} 需要有效的 reading")
     sources = [refs[k]['context']['kind'] for k in linked if refs[k]['type'] == 'source']
     check(sources, f"{sid} 缺少可追溯的来源")
     if reading == '传统叙事':
-        check({'神话史诗', '文学图像'}.intersection(sources), f"{sid} 缺少故事或图像出处")
+        narrative = {'神话史诗', '文学图像'}
+        if lead:
+            narrative.update({'采录传说', '历史文献'})
+        check(narrative.intersection(sources), f"{sid} 缺少故事或图像出处")
     if reading == '历史判断':
-        check(set(sources) - {'神话史诗', '文学图像'},
+        check(set(sources) - {'神话史诗', '文学图像', '采录传说'},
               f"{sid} 不能只凭传说或文学图像作历史判断")
     if reading == '材料对读':
         check(len(sources) >= 2, f"{sid} 对读至少需要两个不同来源编号")
-    if reading in ('传统叙事', '材料对读', '原理演示') or '神话史诗' in sources:
+    if lead:
+        witnesses = {refs[k]['context']['witness'] for k in linked if refs[k]['type'] == 'source'}
+        if reading == '传统叙事':
+            check(len(witnesses) == 1, f"{sid} 不能将多个版本拼成同一段传统叙事")
+            if lead not in witnesses:
+                fields(shot, 'switch', sid)
+        if reading == '异文对读':
+            check(len(witnesses) >= 2, f"{sid} 异文对读须有不同版本")
+            fields(shot, 'difference', sid)
+    if lead or reading in ('传统叙事', '材料对读', '原理演示') or '神话史诗' in sources:
         fields(shot, 'label', sid)
 
 
@@ -217,13 +253,22 @@ def episode(plan, series, warnings):
     slug, scope = meta['episode'], meta['scope']
     check(scope in ('excerpt', 'full'), "scope 只能用 excerpt 或 full")
     target = number(meta["seconds"], 'history.seconds')
-    civilization = meta.get('mode') == 'civilization' or (
+    myth = meta.get('mode') == 'mythology' or (series is not None and 'mythology' in series)
+    contextual = myth or meta.get('mode') == 'civilization' or (
         series is not None and 'civilization' in series)
+    if myth:
+        fields(meta, 'lead', 'history')
+        check(meta.get('mode', 'mythology') == 'mythology' and
+              (series is None or 'mythology' in series), "神话单集和季纲模式不一致")
     parent = None
+    allowed_versions = None
     if series is not None:
         season(series, warnings)
         parent = next((e for e in series["episodes"] if e["id"] == slug), None)
         check(parent, f"季纲中没有 {slug}")
+        if myth:
+            check(meta['lead'] == parent['lead'], f"{slug} 主讲材料与季纲不一致")
+            allowed_versions = set(links(parent['refs'], {s['id'] for s in series['sources']}, slug))
         if scope == 'full' and target != parent['seconds']:
             warnings.append(f"本集目标时长与季纲 {parent['seconds']} 秒不同")
         if scope == 'excerpt':
@@ -234,9 +279,14 @@ def episode(plan, series, warnings):
     states = {'checked':'已查阅', 'qualified':'有限定', 'pending':'待查'}
     for k, e in refs.items():
         check(e['type'] in kinds and e['status'] in states, f"{k} 类型或状态无效")
-        if civilization and e['type'] == 'source':
-            fields(e.get('context'), 'kind made about', k + '.context')
-            check(e['context']['kind'] in CONTEXTS, f"{k} 材料类别无效")
+        if contextual and e['type'] == 'source':
+            ctx = e.get('context')
+            fields(ctx, 'kind made about', k + '.context')
+            check(ctx['kind'] in CONTEXTS or (myth and ctx['kind'] == '采录传说'), f"{k} 材料类别无效")
+            if myth:
+                fields(ctx, 'region witness', k + '.context')
+                if allowed_versions is not None:
+                    check(ctx['witness'] in allowed_versions, f"{k} 版本未列入本集资料")
         if 'basis' in e or e['type'] in ('interpretation', 'calculation'):
             links(e.get('basis'), refs, k+'.basis')
 
@@ -277,8 +327,8 @@ def episode(plan, series, warnings):
             for k in sorted(linked):
                 check(refs[k]['status'] != 'pending', f"{sid} 依赖待查材料 {k}")
                 used[k].append(sid)
-            if civilization:
-                check_reading(s, linked, refs)
+            if contextual:
+                check_reading(s, linked, refs, meta['lead'] if myth else None)
             check(s['mode'] in ['实物','文献','示意','复原','推测','实拍'], f"{sid} mode 无效")
             if s['mode'] in ('示意','复原','推测') or any(refs[k]['type']=='example' for k in linked):
                 fields(s, 'label', sid)
@@ -295,8 +345,13 @@ def episode(plan, series, warnings):
                          f"- **触发与转场**　“{s['cue']}”　{s['cut']}",
                          f"- **画面**　{s['mode']}　{s.get('label','')}　{'、'.join(ids)}",
                          f"- **素材**　{s['asset']}"])
-            if civilization:
+            if contextual:
                 body.append(f"- **材料用法**　{s['reading']}")
+            if myth:
+                for opt, label in [('switch', '转入别本'), ('difference', '分歧')]:
+                    if opt in s:
+                        fields(s, opt, sid)
+                        body.append(f"- **{label}**　{s[opt]}")
             for opt, desc in [('direction','读法'), ('say','朗读'), ('caption','字幕')]:
                 if s.get(opt):
                     body.append(f"- **{desc}**　{s[opt]}")
@@ -304,6 +359,9 @@ def episode(plan, series, warnings):
         body.extend(["**这一段的答案**　" + c['result'], ""])
         if c.get('bridge'):
             body.extend(["**承接**　" + c['bridge'], ""])
+    if myth and scope == 'full':
+        check(any(refs[k]['type'] == 'source' and refs[k]['context']['witness'] == meta['lead']
+                  for k in used), "整集没有用到主讲材料")
     total = sum(actual.values())
     if not math.isclose(total, target, abs_tol=0.01):
         warnings.append(f"分镜估时 {total:g} 秒，距目标 {target:g} 秒相差 {total-target:+g} 秒")
@@ -332,10 +390,12 @@ def episode(plan, series, warnings):
         lines.extend([f"### {k}　{kinds[e['type']]} · {states[e['status']]}　{'、'.join(used[k])}",
                       "", e['claim'], "", f"- **出处**　{source_text(e['source'])}",
                       f"- **定位**　{e['locator']}", f"- **限度**　{e['limit']}"])
-        if civilization and e['type'] == 'source':
+        if contextual and e['type'] == 'source':
             ctx = e['context']
             lines.extend([f"- **{ctx['kind']} · 形成或制作**　{ctx['made']}",
                           f"- **所述或所见**　{ctx['about']}"])
+            if myth:
+                lines.append(f"- **版本与地域**　{ctx['witness']} · {ctx['region']}")
         if e.get('basis'):
             lines.append("- **据**　" + "、".join(links(e['basis'], refs, k)))
         lines.append("")

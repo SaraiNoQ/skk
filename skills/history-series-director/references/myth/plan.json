@@ -1,0 +1,38 @@
+{
+  "topic":"石榴籽能数出几个月？",
+  "audience":"第一次听冥后故事的中文观众",
+  "question":"珀耳塞福涅每年得在地下住多久？",
+  "answer":"希腊颂歌分给地下三分之一年，奥维德笔下却是一半。籽数不能当作月份。",
+  "payoff":"同样大小的两个年环，地下所占的弧长不同。保留各自的篇名。",
+  "history":{"mode":"mythology","episode":"M02","scope":"excerpt","seconds":54,"lead":"HD","placement":"母女重逢处的对读节选。此前已交代赫尔墨斯奉命接女儿回来。"},
+  "evidence":[
+    {
+      "id":"D1","type":"source","status":"checked","claim":"马车到达，得墨忒耳跑向女儿。重逢处有缺文，女儿随后向母亲讲述自己被迫吃下石榴籽的经历。",
+      "source":"哈佛希腊研究中心《致得墨忒耳》 https://chs.harvard.edu/primary-source/homeric-hymn-to-demeter-sb/",
+      "locator":"370–386、401–413 行，缺文见译注 45","limit":"分开叙述者和女儿的话，不描绘主动接受。",
+      "context":{"kind":"神话史诗","made":"希腊古风时期，精确年代未定","about":"珀耳塞福涅离开冥界","region":"希腊语传统","witness":"HD"}
+    },
+    {
+      "id":"D2","type":"source","status":"qualified","claim":"女儿每年有三分之一的时间在地下，其余时间和母亲及众神一起度过。",
+      "source":"哈佛希腊研究中心《致得墨忒耳》 https://chs.harvard.edu/primary-source/homeric-hymn-to-demeter-sb/",
+      "locator":"441–450 行瑞亚传话，参照重逢处译注 45","limit":"重逢处抄本残缺。取后文明确分配，不把注释当成诗句。",
+      "context":{"kind":"神话史诗","made":"希腊古风时期，精确年代未定","about":"瑞亚转述宙斯的安排","region":"希腊语传统","witness":"HD"}
+    },
+    {
+      "id":"O1","type":"source","status":"checked","claim":"女儿自己摘下石榴，取了七粒籽。朱庇特平分一年。",
+      "source":"弗吉尼亚大学奥维德文库《变形记》英译 https://ovid.lib.virginia.edu/trans/Metamorph5.htm#Bkfive533",
+      "locator":"卷五 533–571 行，开头及末尾","limit":"限于这首拉丁诗，不推及所有罗马讲法。",
+      "context":{"kind":"神话史诗","made":"公元 1 世纪初","about":"卡利俄珀歌中的冥后","region":"罗马拉丁语传统","witness":"OV"}
+    }
+  ],
+  "chapters":[{
+    "id":"C1","title":"两种分法","question":"一粒籽算一个月吗？","result":"分配时间的条款要回各自的诗里看。",
+    "shots":[
+      {"id":"S1","reading":"传统叙事","claim":"D1","line":"马车停在神殿前。得墨忒耳一看见女儿，就朝她跑去。偏偏写到母女重逢的地方，我们读的这份颂歌缺了好几行。","object":"神殿前的马车","before":"马车停下","action":"母亲跑向马车，画面停在缺行处","after":"留白标注缺行范围","cue":"缺了好几行","cut":"从缺行处切到女儿的手","focus":"看材料","mode":"示意","label":"《致得墨忒耳》 · 此译本 387–400 行缺文","asset":"按颂歌重逢段原创人物剪影，动作示意","seconds_est":12},
+      {"id":"S2","reading":"传统叙事","claim":"D1","line":"再往下读，珀耳塞福涅正告诉母亲，临走前，冥王往她手里塞了石榴籽，逼她吃了下去。","join_previous":true,"object":"手里的石榴籽","before":"伸出手掌","action":"籽落入掌心，手指收拢","after":"保留一抹红色","cue":"手里","cut":"红色沿圆弧延展","focus":"讲故事","mode":"示意","label":"《致得墨忒耳》 · 女儿的讲述","asset":"原创示意，不强调粒数","seconds_est":9},
+      {"id":"S3","reading":"材料观察","claim":"D2","line":"这首希腊颂歌里，母女每年都得分开一段日子。地下的冥王分到了一年的三分之一。","object":"希腊颂歌的年环","before":"圆环三等分","action":"只把一段填成深色","after":"保留三分之一的标记","cue":"三分之一","cut":"向右留出第二个圆的位置","focus":"看材料","mode":"示意","label":"《致得墨忒耳》 · 地下一年中的 1/3","asset":"按 D2 绘比例，无季节刻度","seconds_est":12},
+      {"id":"S4","reading":"传统叙事","claim":"O1","switch":"切入奥维德，停止使用希腊颂歌的动作与时间。","line":"可到了罗马诗人奥维德笔下，姑娘自己在园子里摘了个石榴，剥出七粒籽，放进嘴里。","object":"树上的石榴","before":"另起一栏，标出诗名","action":"手从枝头摘果，七颗籽依次排开","after":"数到七即停","cue":"七粒籽","cut":"籽留在环外","focus":"辨异说","mode":"示意","label":"奥维德《变形记》卷五 · 七粒","asset":"按 O1 原创果实剖面示意","seconds_est":12},
+      {"id":"S5","reading":"异文对读","claim":["D2","O1"],"difference":"颂歌中地下占三分之一，奥维德把一年平分。","line":"那就得留下七个月吗？再看右边，奥维德把一年对半分了。左边是三分之一，右边是半年。","object":"两个年环","before":"左侧仍为三等分","action":"右环一分为二，锁定相同半径和起点","after":"保留两个出处与比例","cue":"对半分","cut":"右环淡出，回到颂歌的麦田","focus":"辨异说","mode":"示意","label":"地下所占时长 · 颂歌 1/3 ｜《变形记》1/2","asset":"依据 D2、O1 绘图，图例不随版本变化","seconds_est":9}
+    ]
+  }]
+}
