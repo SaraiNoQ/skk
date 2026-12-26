@@ -1,0 +1,18 @@
+{
+  "title": "人间的两样东西",
+  "audience": "第一次听这些故事的中文观众",
+  "question": "当神收走了生存的必需品，谁能取回来？",
+  "motif": "一截茴香秆和一粒石榴籽。每次都从手里的一件小东西开场。",
+  "editorial": "两集短篇，先看火，再看粮。第二集有一次跨文本对读。",
+  "hypotheses": ["弱者要靠计谋才能拿回被夺走的东西。", "握有别人离不开的资源，也能迫使强者谈判。"],
+  "mythology": {"tradition":"古希腊故事选读","arc":"火可以偷回来，停长的谷物却要等一位母亲点头。"},
+  "sources": [
+    {"id":"TH","title":"赫西俄德《神谱》","url":"https://chs.harvard.edu/primary-source/hesiod-theogony-sb/","locator":"535–616 行，分肉与藏火","region":"希腊语传统","period":"约前 700 年，具体成诗年代有争议","kind":"诗歌"},
+    {"id":"HD","title":"《荷马颂歌·致得墨忒耳》","url":"https://chs.harvard.edu/primary-source/homeric-hymn-to-demeter-sb/","locator":"305–333、360–413、441–473 行及译注 45","region":"希腊语传统","period":"古风时期，精确年代未定","kind":"颂歌"},
+    {"id":"OV","title":"奥维德《变形记》","url":"https://ovid.lib.virginia.edu/trans/Metamorph5.htm#Bkfive533","locator":"卷五 533–571 行，Kline 英译","region":"罗马拉丁语传统","period":"公元 1 世纪初","kind":"叙事诗"}
+  ],
+  "episodes": [
+    {"id":"M01","title":"茴香秆里的火","strand":"普罗米修斯","question":"火种怎样躲过宙斯？","turn":"分肉的诡计引来宙斯的报复。普罗米修斯把火藏进茴香秆，人间重新亮起的火光却泄露了秘密。","visual":"先让观众选一堆肉，再揭开遮住骨头的油脂。","probe":"诗人说宙斯有没有看破这场骗局？","boundary":"只讲《神谱》的次序，不拿后来的戏剧补对白。","lead":"TH","refs":["TH"],"seconds":900,"budget":{"讲故事":660,"看材料":240},"bridge":"能偷走火种，如果地里的种子都不发芽呢？"},
+    {"id":"M02","title":"石榴籽能数出几个月？","strand":"得墨忒耳与女儿","question":"女儿每年得在地下住多久？","turn":"得墨忒耳让谷物停止生长，诸神终于派人去接她的女儿。临走时吃下的石榴籽改变了团聚的条件。","visual":"画一轮空白的年环，先不分月份。","probe":"母女重逢处的缺文，能从诗中别处补核到什么程度？","boundary":"两首诗各画一轮，不把籽数当月数。","lead":"HD","refs":["HD","OV"],"seconds":900,"budget":{"讲故事":540,"看材料":180,"辨异说":180},"bridge":"回到停长的麦田，母亲让谷物重又长出来。"}
+  ]
+}

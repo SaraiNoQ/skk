@@ -1,4 +1,4 @@
 interface:
   display_name: "历史系列编导"
-  short_description: "策划历史与文明史纪录片，对读史诗和考古，联写口播分镜并交接制作"
+  short_description: "编导通史、文明史和神话系列，区分故事版本与物证，联写口播和分镜"
   default_prompt: "用 $history-series-director 策划一季古希腊文明史，给出主线和分集方案，选一处遗址示范怎样区分传说、物证与现代复原。"
