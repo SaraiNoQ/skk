@@ -1,0 +1,37 @@
+{
+  "title": "一座宫殿的两种过去 · 爱琴海双集示例",
+  "audience": "初次接触考古和古典文学的观众",
+  "question": "给遗址起一个英雄的名字，我们多知道了什么？",
+  "motif": "让同一扇门出现两次。第一次随讲故事的人进门，第二次看考古记录能把我们带到哪里。",
+  "editorial": "两个四十分钟的示例窗口。年代取近似范围，作品和发掘史另标。只演示编排和查证方法。",
+  "hypotheses": ["后人可能保存了关于古老地点的记忆。", "眼前熟悉的故事也可能改变了后人给遗迹命名和补绘的方式。"],
+  "civilization": {
+    "threads": {"记忆": "谁在何时给遗址命名？", "物证": "去掉后加的说明，还剩什么？"}
+  },
+  "sources": [
+    {"id":"K1","title":"大都会艺术博物馆 · Minoan Crete","url":"https://www.metmuseum.org/essays/minoan-crete","locator":"约前1900年的宫殿中心、庭院与文字"},
+    {"id":"K2","title":"阿什莫林博物馆 · Rebuilding the Palace of Minos at Knossos","url":"https://ashmolean.org/article/rebuilding-the-palace-of-minos-at-knossos","locator":"Piet de Jong、混凝土与壁画补绘"},
+    {"id":"K3","title":"大都会艺术博物馆 · 阿提卡双耳瓶","url":"https://www.metmuseum.org/art/collection/search/251112","locator":"21.88.92，正面题材与年代"},
+    {"id":"M1","title":"大都会艺术博物馆 · Mycenaean Civilization","url":"https://www.metmuseum.org/essays/mycenaean-civilization","locator":"城墙、墓葬和宫殿书记员"},
+    {"id":"M2","title":"保萨尼亚斯《希腊志》","url":"https://www.theoi.com/Text/Pausanias2B.html","locator":"2.16.5–7，狮子门与归来者的墓。古代见闻，墓主人身份仍须另证"}
+  ],
+  "episodes": [
+    {
+      "id":"A01","title":"迷宫的墙是谁砌的？","start":-1900,"end":-1450,"period":"约前1900至前1450年，插叙陶绘和现代修复",
+      "question":"找到王宫，也就找到了传说的迷宫吗？",
+      "turn":"先让观众跟着丝线找出口。把瓶画、宫殿和今天的墙分开标年，改查人们怎样使用庭院。",
+      "inquiry":{"form":"遗址调查","opening":"先遮住瓶子的年代，请观众选择该往哪一层找线团。","boundary":"宫殿的存在不能坐实英雄行踪。","threads":{"记忆":"阿提卡陶工选择了哪场搏斗？","物证":"关掉现代补绘，检查庭院与墙基。"}},
+      "visual":"固定庭院，逐层撤下现代补配的轮廓。","probe":"原平面图与修缮图能否逐处对齐？","bridge":"同一种命名习惯又把谁带到了迈锡尼？",
+      "seconds":2400,"budget":{"讲故事的人":480,"宫殿使用者":1320,"发掘与修复":600},"refs":["K1","K2","K3"]
+    },
+    {
+      "id":"A02","title":"谁葬在狮子门里？","start":-1600,"end":-1200,"period":"约前1600至前1200年，回访公元2世纪的旅行记",
+      "transition":"把时间拨回青铜时代，转向与克里特有重叠的大陆遗址。",
+      "question":"古代向导说出了墓主姓名，今天的考古学家凭什么确认？",
+      "turn":"从保萨尼亚斯所记的墓名走到墓区，比较能核实的墙、墓葬年代与缺少的个人身份证据。",
+      "inquiry":{"form":"文献与墓葬对读","opening":"把旅行记当作路线提示，暂时盖住墓主姓名。","boundary":"路线吻合仍不足以把墓主认作史诗人物。","threads":{"记忆":"罗马时期的旅行者把归来的英雄安置在何处？","物证":"分开城门所处阶段与各墓下葬年代。"}},
+      "visual":"拆成两张透明图，一张留地点，一张只写传说中的人名。","probe":"核各墓发掘记录、断代依据和古代文本异读。","bridge":"两扇门都能定位。两位英雄还留在各自的故事里。",
+      "seconds":2400,"budget":{"旅行者":540,"墓地使用者":1020,"发掘与断代":840},"refs":["M1","M2"]
+    }
+  ]
+}

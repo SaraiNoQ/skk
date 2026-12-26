@@ -94,6 +94,41 @@ def mix(budget, total):
                      for actor, sec in budget.items())
 
 
+def text_map(data, where):
+    check(isinstance(data, dict) and data and
+          all(nonempty(k) and nonempty(v) for k, v in data.items()),
+          f"{where} 需要非空的名称与文字说明")
+    return data
+
+
+def inquiry_lines(ep, threads, coverage, warnings):
+    key = ep['id']
+    entry = ep.get('inquiry')
+    fields(entry, 'form opening boundary', key + '.inquiry')
+    notes = text_map(entry.get('threads'), key + '.inquiry.threads')
+    lines = [f"- **{entry['form']} · 开场**　{entry['opening']}",
+             f"- **证据边界**　{entry['boundary']}"]
+    for name, step in notes.items():
+        check(name in threads, f"{key} 未定义线索 {name}")
+        if step.strip() in coverage[name].values():
+            warnings.append(f"{key} 的“{name}”与前集重复，检查本集新增的观察")
+        coverage[name][key] = step.strip()
+    return lines
+
+
+def thread_index(threads, coverage, warnings):
+    if not threads:
+        return []
+    lines = ["## 跨集线索索引", ""]
+    for name, question in threads.items():
+        lines.extend([f"### {name}　{question}", ""])
+        if not coverage[name]:
+            warnings.append(f"线索“{name}”尚未安排主讲集")
+        lines.extend(f"- **{key}**　{step}" for key, step in coverage[name].items())
+        lines.append("")
+    return lines
+
+
 def season(data, warnings):
     fields(data, "title audience question motif editorial", "season")
     ideas = many(data['hypotheses'], 'hypotheses')
@@ -103,11 +138,20 @@ def season(data, warnings):
     seen = set()
     refs = keyed(data['sources'], 'title locator url', 'sources', seen)
     eps = keyed(data['episodes'], 'title question turn visual probe', 'episodes', seen)
+    threads = {}
+    coverage = defaultdict(dict)
+    if 'civilization' in data:
+        config = data['civilization']
+        check(isinstance(config, dict), "civilization 需要对象")
+        threads = text_map(config.get('threads'), "civilization.threads")
     minutes = 0
     last = None
     body = []
     for i, (key, ep) in enumerate(eps.items(), 1):
         dates = span(ep)
+        if 'period' in ep:
+            fields(ep, 'period', key)
+            dates = ep['period']
         check(ep['start'] <= ep['end'], f"{key} 起止倒置")
         if last:
             check(ep['start'] >= last['start'], f"{key} 开始时间逆序")
@@ -128,6 +172,7 @@ def season(data, warnings):
         source_ids = links(ep['refs'], refs, key + '.refs')
         body.extend([f"## {key}　{ep['title']}　｜　{dates}", "",
                      f"**{ep['question']}**", "", ep['turn'], "",
+                     *(inquiry_lines(ep, threads, coverage, warnings) if threads else []),
                      f"- **关键画面**　{ep['visual']}",
                      f"- **待查**　{ep['probe']}",
                      f"- **编年依据**　{'、'.join(source_ids)}",
@@ -139,8 +184,30 @@ def season(data, warnings):
     return [f"# {data['title']}", "", f"{len(eps)} 集试排　·　共约 {minutes:g} 分钟　·　{data['audience']}",
             "", f"**{data['question']}**", "", data['motif'], "", data['editorial'], "",
             "## 待检验的解释", "", *("- " + v for v in ideas), "", *body,
-            "## 编年参考与查阅位置", "",
+            *thread_index(threads, coverage, warnings), "## 编年参考与查阅位置", "",
             *(f"- {k}　[{r['title']}](<{r['url']}>)　{r['locator']}" for k, r in refs.items())]
+
+
+CONTEXTS = {'神话史诗', '文学图像', '遗址器物', '铭文档案', '历史文献', '现代研究'}
+READINGS = {'传统叙事', '材料观察', '材料对读', '历史判断', '原理演示'}
+
+
+def check_reading(shot, linked, refs):
+    """Check the declared use of sources, including indirect dependencies."""
+    sid = shot['id']
+    reading = shot.get('reading')
+    check(reading in READINGS, f"{sid} 需要有效的 reading")
+    sources = [refs[k]['context']['kind'] for k in linked if refs[k]['type'] == 'source']
+    check(sources, f"{sid} 缺少可追溯的来源")
+    if reading == '传统叙事':
+        check({'神话史诗', '文学图像'}.intersection(sources), f"{sid} 缺少故事或图像出处")
+    if reading == '历史判断':
+        check(set(sources) - {'神话史诗', '文学图像'},
+              f"{sid} 不能只凭传说或文学图像作历史判断")
+    if reading == '材料对读':
+        check(len(sources) >= 2, f"{sid} 对读至少需要两个不同来源编号")
+    if reading in ('传统叙事', '材料对读', '原理演示') or '神话史诗' in sources:
+        fields(shot, 'label', sid)
 
 
 def episode(plan, series, warnings):
@@ -150,6 +217,8 @@ def episode(plan, series, warnings):
     slug, scope = meta['episode'], meta['scope']
     check(scope in ('excerpt', 'full'), "scope 只能用 excerpt 或 full")
     target = number(meta["seconds"], 'history.seconds')
+    civilization = meta.get('mode') == 'civilization' or (
+        series is not None and 'civilization' in series)
     parent = None
     if series is not None:
         season(series, warnings)
@@ -165,6 +234,9 @@ def episode(plan, series, warnings):
     states = {'checked':'已查阅', 'qualified':'有限定', 'pending':'待查'}
     for k, e in refs.items():
         check(e['type'] in kinds and e['status'] in states, f"{k} 类型或状态无效")
+        if civilization and e['type'] == 'source':
+            fields(e.get('context'), 'kind made about', k + '.context')
+            check(e['context']['kind'] in CONTEXTS, f"{k} 材料类别无效")
         if 'basis' in e or e['type'] in ('interpretation', 'calculation'):
             links(e.get('basis'), refs, k+'.basis')
 
@@ -205,6 +277,8 @@ def episode(plan, series, warnings):
             for k in sorted(linked):
                 check(refs[k]['status'] != 'pending', f"{sid} 依赖待查材料 {k}")
                 used[k].append(sid)
+            if civilization:
+                check_reading(s, linked, refs)
             check(s['mode'] in ['实物','文献','示意','复原','推测','实拍'], f"{sid} mode 无效")
             if s['mode'] in ('示意','复原','推测') or any(refs[k]['type']=='example' for k in linked):
                 fields(s, 'label', sid)
@@ -221,6 +295,8 @@ def episode(plan, series, warnings):
                          f"- **触发与转场**　“{s['cue']}”　{s['cut']}",
                          f"- **画面**　{s['mode']}　{s.get('label','')}　{'、'.join(ids)}",
                          f"- **素材**　{s['asset']}"])
+            if civilization:
+                body.append(f"- **材料用法**　{s['reading']}")
             for opt, desc in [('direction','读法'), ('say','朗读'), ('caption','字幕')]:
                 if s.get(opt):
                     body.append(f"- **{desc}**　{s[opt]}")
@@ -256,6 +332,10 @@ def episode(plan, series, warnings):
         lines.extend([f"### {k}　{kinds[e['type']]} · {states[e['status']]}　{'、'.join(used[k])}",
                       "", e['claim'], "", f"- **出处**　{source_text(e['source'])}",
                       f"- **定位**　{e['locator']}", f"- **限度**　{e['limit']}"])
+        if civilization and e['type'] == 'source':
+            ctx = e['context']
+            lines.extend([f"- **{ctx['kind']} · 形成或制作**　{ctx['made']}",
+                          f"- **所述或所见**　{ctx['about']}"])
         if e.get('basis'):
             lines.append("- **据**　" + "、".join(links(e['basis'], refs, k)))
         lines.append("")

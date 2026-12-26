@@ -1,4 +1,4 @@
 interface:
   display_name: "历史系列编导"
-  short_description: "从世界史选题、史料核查和分集大纲，到地图沙盘、口播分镜与视频制作交接"
-  default_prompt: "用 $history-series-director 为魏晋南北朝策划一季历史纪录片，提出主线和分集方案，并为其中一集做证据与分镜小样。"
+  short_description: "策划历史与文明史纪录片，对读史诗和考古，联写口播分镜并交接制作"
+  default_prompt: "用 $history-series-director 策划一季古希腊文明史，给出主线和分集方案，选一处遗址示范怎样区分传说、物证与现代复原。"
